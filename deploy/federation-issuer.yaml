@@ -2,11 +2,14 @@
 # Trusts the service-account tokens of the production cluster. Anthropic
 # cannot fetch the cluster's keys, so its public key is registered inline: the
 # same key the platform's token broker pins (platform
-# k8s/providers/hetzner/apps/github-broker/server/config-map-gate.yaml). After
-# a service-account key rotation, replace it here too. The platform runbook
-# docs/dr/crypto-custody.md lists every place.
+# k8s/providers/hetzner/apps/github-broker/server/config-map-gate.yaml).
 #
-# Adopted by name, and only observed for now (see workspace.yaml).
+# Adopted by name, and only ever observed. The provider's own org:admin sign-in
+# rule uses this issuer too (the Console allows one issuer per URL), and
+# Anthropic lets only the Console change an issuer that such a rule uses. After
+# a service-account key rotation, paste the new key in the Console and update it
+# here so the observed state matches. The platform runbook
+# docs/dr/crypto-custody.md lists every place.
 apiVersion: anthropic.m.crossplane.io/v1alpha1
 kind: FederationIssuer
 metadata:

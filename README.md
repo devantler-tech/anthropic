@@ -15,7 +15,7 @@ and the objects are adopted by name, so their IDs stay on the cluster.
 | --- | --- | --- |
 | `Workspace` `kagent-agentic-engineer` | the workspace of the same name | where the kagent lanes' Claude API usage is billed |
 | `ServiceAccount` `kagent-agentic-engineer` | the service account of the same name | the developer identity those calls act as |
-| `FederationIssuer` `platform-prod` | the production cluster's issuer | trusts the cluster's service-account tokens, by its public key |
+| `FederationIssuer` `platform-prod` | the production cluster's issuer | trusts the cluster's service-account tokens, by its public key; only ever observed (see below) |
 | `FederationRule` `platform-prod-kagent-lane` | the rule of the same name | lets the platform's model proxy trade its token for a Claude API access token |
 
 All four already exist and are adopted in place, so nothing is recreated. Until the
@@ -26,6 +26,10 @@ What is not declared here stays outside Git on purpose:
 
 - **The provider's own sign-in.** It uses a federation rule with the `org:admin` scope, which
   only the Claude Console can create. The platform's runbook covers it.
+- **Changes to the `platform-prod` issuer.** The provider's own sign-in rule trusts this issuer too,
+  because the Console allows one issuer per URL, and Anthropic lets only the Console change an
+  issuer that an `org:admin` rule uses. So the issuer is declared and observed here, but a new
+  signing key after a service-account key rotation is pasted in the Console.
 - **The workspace's monthly spend limit.** The Admin API has no field for it, so it is set in
   the Console.
 
