@@ -34,6 +34,12 @@ it. Never write an Anthropic ID (organization, workspace, service account, issue
 an API key or an access token into this repository or any public artifact: the provider
 adopts the existing objects by name, and keeps their IDs on the cluster.
 
+The issuer `platform-prod` stays `[Observe, LateInitialize]` for good, even when the other
+resources may be created and updated. The provider's own `org:admin` sign-in rule trusts it,
+and Anthropic lets only the Console change an issuer that such a rule uses. After a
+service-account key change, paste the new key in the Console, then update
+`deploy/federation-issuer.yaml` to match. CI fails if any `FederationIssuer` may be written.
+
 The rule `platform-prod-kagent-lane` is the model proxy's only way to call the Claude API.
 Changing its match, issuer, target or workspace, or deleting it, stops every Claude call
 of the kagent lanes until it is put back.

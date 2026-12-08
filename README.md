@@ -15,7 +15,7 @@ and the objects are adopted by name, so their IDs stay on the cluster.
 | --- | --- | --- |
 | `Workspace` `kagent-agentic-engineer` | the workspace of the same name | where the kagent lanes' Claude API usage is billed |
 | `ServiceAccount` `kagent-agentic-engineer` | the service account of the same name | the developer identity those calls act as |
-| `FederationIssuer` `platform-prod` | the production cluster's issuer | trusts the cluster's service-account tokens, by its public key; only ever observed (see below) |
+| `FederationIssuer` `platform-prod` | the production cluster's issuer, named `platform-prod` | trusts the cluster's service-account tokens, by its public key; only ever observed (see below) |
 | `FederationRule` `platform-prod-kagent-lane` | the rule of the same name | lets the platform's model proxy trade its token for a Claude API access token |
 
 All four already exist and are adopted in place, so nothing is recreated. Until the

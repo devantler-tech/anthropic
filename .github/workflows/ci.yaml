@@ -50,6 +50,19 @@ jobs:
       - name: Validate manifests against the provider the Platform runs
         run: bash scripts/validate-crossplane-schemas.sh "$RUNNER_TEMP/crossplane" "$RUNNER_TEMP/manifests.yaml"
         shell: bash
+      # The provider's own org:admin sign-in rule trusts the platform-prod issuer,
+      # and Anthropic lets only the Console change an issuer such a rule uses. So
+      # the provider may only observe a federation issuer: an unset policy list
+      # means every action, and any other action could push a stale key.
+      - name: Check every federation issuer is only observed
+        run: |
+          set -euo pipefail
+          writable=$(yq ea 'select(.kind == "FederationIssuer") | select(([.spec.managementPolicies[]?] | length) == 0 or ([.spec.managementPolicies[]? | select(. != "Observe" and . != "LateInitialize")] | length) > 0) | .metadata.name' "$RUNNER_TEMP/manifests.yaml")
+          if [ -n "$writable" ]; then
+            printf '::error::These FederationIssuers must use only Observe and LateInitialize: %s\n' "$writable"
+            exit 1
+          fi
+
       - name: Check the validation catches seeded defects
         run: bash scripts/test-validate-crossplane-schemas.sh "$RUNNER_TEMP/crossplane" "$RUNNER_TEMP/manifests.yaml"
         shell: bash
