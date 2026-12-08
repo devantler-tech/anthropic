@@ -1,12 +1,13 @@
+---
+# What the platform applies for this tenant: the Crossplane managed resources
+# provider-anthropic reconciles. Each release publishes this directory, and
+# only this directory, as the signed manifests artifact, and the platform's Flux
+# Kustomization builds this file at the artifact root. List each manifest file
+# under `resources`.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - deployment.yaml
-  - poddisruptionbudget.yaml # drain-safe maxUnavailable:1 PDB so node drains never deadlock (platform#1882)
-  - httproute.yaml
-  - service.yaml
-  - networkpolicy.yaml # re-opens Gateway ingress + DB/DNS egress under the platform's default-deny
-  - cluster.yaml # CloudNativePG database — delete this line if your tenant has no DB
-  # OpenBao-backed secrets via External Secrets — delete both if you need none:
-  - secretstore.yaml
-  - externalsecret.yaml
+  - workspace.yaml
+  - service-account.yaml
+  - federation-issuer.yaml
+  - federation-rule.yaml
