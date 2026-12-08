@@ -1,18 +1,10 @@
 version: 2
 updates:
-  # template:begin
-  # scripts/scaffold.sh appends the chosen stack's ecosystem, deletes the docker entry
-  # without --tenancy or for a manifests-only tenant, and deletes every line and block
-  # marked `template`: those only keep this template's own stack sources current.
-  # template:end
   # This file is yours and listed in `.templatesyncignore`: add the ecosystems your
   # application needs here.
   - package-ecosystem: github-actions
     directories:
       - /
-      - /stacks/go/.github/workflows # template
-      - /stacks/dotnet/.github/workflows # template
-      - /stacks/svelte/.github/workflows # template
     schedule:
       interval: daily
     open-pull-requests-limit: 10
@@ -40,66 +32,3 @@ updates:
       # devantler-tech actions/workflows are our own code — bump now, no cooldown.
       exclude:
         - "devantler-tech/*"
-
-  # tenancy:begin
-  # image:begin
-  - package-ecosystem: docker
-    directories:
-      - /
-      - /stacks/go # template
-      - /stacks/dotnet # template
-      - /stacks/svelte # template
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 10
-    commit-message:
-      prefix: "build"
-      include: "scope"
-    cooldown:
-      default-days: 7
-  # image:end
-  # tenancy:end
-
-  # template:begin
-  - package-ecosystem: gomod
-    directory: /stacks/go
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 10
-    commit-message:
-      prefix: "build"
-      include: "scope"
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: nuget
-    directory: /stacks/dotnet
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 10
-    commit-message:
-      prefix: "build"
-      include: "scope"
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: npm
-    directory: /stacks/svelte
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 10
-    commit-message:
-      prefix: "build"
-      include: "scope"
-    groups:
-      npm:
-        patterns:
-          - "*"
-    ignore:
-      # svelte-check and typescript-eslint declare a TypeScript peer range below 7, so a
-      # TypeScript 7 update cannot install. Remove this once both accept TypeScript 7.
-      - dependency-name: typescript
-        update-types: [version-update:semver-major]
-    cooldown:
-      default-days: 7
-  # template:end

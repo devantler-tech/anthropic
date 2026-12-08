@@ -1,0 +1,42 @@
+---
+# Lets the platform's model proxy (the Kubernetes service account
+# kagent-credentials/model-proxy) exchange its identity token for a Claude API
+# access token that acts as the kagent-agentic-engineer service account, in
+# that workspace only. It is the kagent lanes' only way to call the Claude API.
+#
+# The provider writes the IDs the model proxy needs (FEDERATION_RULE_ID,
+# ORGANIZATION_ID, SERVICE_ACCOUNT_ID, WORKSPACE_ID) to the Secret
+# model-proxy-anthropic-federation beside this resource. They identify, but
+# grant nothing: only a token signed by the cluster for that service account
+# can use the rule.
+#
+# Adopted by name, and only observed for now (see workspace.yaml). The match
+# below is the intended one; before the provider may update the rule, it is
+# checked against the live rule's status.atProvider.match.
+apiVersion: anthropic.m.crossplane.io/v1alpha1
+kind: FederationRule
+metadata:
+  name: platform-prod-kagent-lane
+spec:
+  managementPolicies:
+    - Observe
+    - LateInitialize
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: anthropic
+  writeConnectionSecretToRef:
+    name: model-proxy-anthropic-federation
+  forProvider:
+    name: platform-prod-kagent-lane
+    issuerIdRef:
+      name: platform-prod
+    match:
+      subjectPrefix: system:serviceaccount:kagent-credentials:model-proxy
+      audience: https://api.anthropic.com
+    target:
+      serviceAccountIdRef:
+        name: kagent-agentic-engineer
+    workspaceIdRef:
+      name: kagent-agentic-engineer
+    oauthScope: workspace:developer
+    tokenLifetimeSeconds: 3600

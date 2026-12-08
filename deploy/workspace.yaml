@@ -1,0 +1,21 @@
+---
+# The workspace the kagent lanes' Claude API calls are billed to. Its monthly
+# spend limit is set in the Claude Console: the Admin API has no field for it.
+#
+# Adopted by name: the provider takes over the live workspace named
+# kagent-agentic-engineer and keeps its ID on the cluster, never in Git.
+# Until the provider's view of every object is checked against this file, it
+# only observes (managementPolicies): it changes and deletes nothing.
+apiVersion: anthropic.m.crossplane.io/v1alpha1
+kind: Workspace
+metadata:
+  name: kagent-agentic-engineer
+spec:
+  managementPolicies:
+    - Observe
+    - LateInitialize
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: anthropic
+  forProvider:
+    name: kagent-agentic-engineer

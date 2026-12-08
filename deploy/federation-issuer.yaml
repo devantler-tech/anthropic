@@ -1,0 +1,36 @@
+---
+# Trusts the service-account tokens of the production cluster. Anthropic
+# cannot fetch the cluster's keys, so its public key is registered inline: the
+# same key the platform's token broker pins (platform
+# k8s/providers/hetzner/apps/github-broker/server/config-map-gate.yaml). After
+# a service-account key rotation, replace it here too. The platform runbook
+# docs/dr/crypto-custody.md lists every place.
+#
+# Adopted by name, and only observed for now (see workspace.yaml).
+apiVersion: anthropic.m.crossplane.io/v1alpha1
+kind: FederationIssuer
+metadata:
+  name: platform-prod
+spec:
+  managementPolicies:
+    - Observe
+    - LateInitialize
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: anthropic
+  forProvider:
+    name: platform-prod
+    # Must equal the issuer the API server signs with, character for character.
+    issuerUrl: https://oidc.platform.devantler.tech
+    jwks:
+      type: inline
+      keys:
+        - kty: RSA
+          kid: CCIRepP3Y0MQnp_zGdkz0C-fkIt-jItgv0vRHZ_qgSg
+          alg: RS256
+          use: sig
+          n: xrPdKKOfqYXnco2CAHMfqqchsjY_nqBTo2nE564JJSmnITWSwEKmnCI1_SE8kGzkjGuBk4l9tomdoq8B-hes1gkSQ3ztiaHMoyXMr-m685PWbP928PYGdvzBsksDF2hbtBz2iaytgPoMi3p4qLxZ23ltoBPHGI-XfONGzyhLmmP48hScq6SaBCxn3jX9VtZGimqPOEp8wn8g8ILiUNi0z23e31GINKmF62yJozph9nRbyOvcuCaKnkNb6hGF6PA6KVlbbYq0kWdAzlXRwbD_fYSAZCTPlHXIsOhGQpWglVgYSnLrBlBa_c5ZpSqVM6NpDuYaoNpaxtXx980GUQmcHjMdo0Ad3N6U2VtG1Wuj9uiPOXyREWkWe04ZTxXMwCNpHdG69TOO3Tms9UW2g3XdsusSi3FO2v9lqItuVm33UMkf7wBfPqYxhX0WZY5owVxdo1devCght8J7nHszAdUmF2QoHbeuvJMuust86TBJ7wDyKbWjYB09byHZYBLoncXI-cNE8Pw3soe6ZejWphV1XfD_OYXrRBaCnPmwvwLG6GOtxb4isJEvK-HgpTXJ3n879j2UukEbGiFMbotCPd9wHmszRNuaz0KaubvF_kg30-mDuuY6M5hIYEdF1oVWWdnB4MghjxgyREVcaYVzWZqWvH49bPMZxNZmWPYT8tI8Cbk
+          e: AQAB
+    # Each identity token can be exchanged once, and lives at most an hour.
+    checkJti: true
+    maxJwtLifetimeSeconds: 3600
