@@ -50,7 +50,7 @@ anything or contact Anthropic.
 CI also checks every field against the provider's own schema with
 [`crossplane resource validate`](https://docs.crossplane.io/latest/cli/command-reference/), for
 the provider release the platform pins. To run that check locally, you need the Crossplane
-CLI, network access, `curl` and `yq` (v4). `CROSSPLANE_IMAGE` is the Crossplane version CI
+CLI v2 (CI pins `CROSSPLANE_CLI_VERSION`; v1 has only `beta validate`), network access, `curl` and `yq` (v4). `CROSSPLANE_IMAGE` is the Crossplane version CI
 pins in [`ci.yaml`](.github/workflows/ci.yaml):
 
 ```sh
