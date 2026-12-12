@@ -17,7 +17,7 @@ Kustomize app (a platform **tenant**).
 
 - Kubernetes manifests rendered with Kustomize, such as Crossplane managed resources
 - [provider-anthropic](https://github.com/devantler-tech/provider-anthropic), at the release the
-  platform pins in `k8s/providers/hetzner/infrastructure/crossplane/provider-anthropic.yaml`
+  platform pins in `k8s/bases/infrastructure/crossplane/provider-anthropic.yaml`
 
 ## Validation
 
