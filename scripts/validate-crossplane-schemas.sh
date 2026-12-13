@@ -20,7 +20,7 @@
 set -euo pipefail
 
 PACKAGE="ghcr.io/devantler-tech/provider-anthropic"
-PLATFORM_PROVIDER_MANIFEST="${PLATFORM_PROVIDER_MANIFEST:-https://raw.githubusercontent.com/devantler-tech/platform/main/k8s/providers/hetzner/infrastructure/crossplane/provider-anthropic.yaml}"
+PLATFORM_PROVIDER_MANIFEST="${PLATFORM_PROVIDER_MANIFEST:-https://raw.githubusercontent.com/devantler-tech/platform/main/k8s/bases/infrastructure/crossplane/provider-anthropic.yaml}"
 
 crossplane="${1:-}"
 manifests="${2:-}"
