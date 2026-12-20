@@ -84,3 +84,7 @@ scripts/scaffold.test.sh
 # this list excludes, a tenant adds the line `!<entry>` (for example
 # `!.github/CODEOWNERS`) to its own copy, and that one entry is not added.
 .templatesyncignore
+
+# --- Merged from the template by template sync. A "!<entry>" line keeps one entry out. ---
+scripts/scaffold-contract-helpers.sh
+.github/workflows/megalinter-on-main.yaml
