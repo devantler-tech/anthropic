@@ -11,9 +11,9 @@
 # but grant nothing: only a token signed by the cluster for that service
 # account can use the rule.
 #
-# Adopted by name, and only observed for now (see workspace.yaml). The match
-# below is the intended one; before the provider may update the rule, it is
-# checked against the live rule's status.atProvider.match.
+# Adopted by name, and updated but never created or archived (see
+# workspace.yaml). A change here reaches Anthropic at once, so a wrong match,
+# target or workspace stops every Claude call of the kagent lanes.
 apiVersion: anthropic.m.crossplane.io/v1alpha1
 kind: FederationRule
 metadata:
@@ -21,6 +21,7 @@ metadata:
 spec:
   managementPolicies:
     - Observe
+    - Update
     - LateInitialize
   providerConfigRef:
     kind: ClusterProviderConfig
@@ -29,6 +30,7 @@ spec:
     name: model-proxy-anthropic-federation
   forProvider:
     name: platform-prod-kagent-lane
+    description: "kagent lane's Anthropic token refresher on the platform prod cluster (monorepo#4866, platform#5893)."
     issuerIdRef:
       name: platform-prod
     match:

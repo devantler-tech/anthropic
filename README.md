@@ -18,9 +18,10 @@ and the objects are adopted by name, so their IDs stay on the cluster.
 | `FederationIssuer` `platform-prod` | the production cluster's issuer, named `platform-prod` | trusts the cluster's service-account tokens, by its public key; only ever observed (see below) |
 | `FederationRule` `platform-prod-kagent-lane` | the rule of the same name | lets the platform's model proxy trade its token for a Claude API access token |
 
-All four already exist and are adopted in place, so nothing is recreated. Until the
-provider's view of each one has been checked against these files, they are only observed:
-the provider changes and deletes nothing.
+All four already exist and were adopted in place, so nothing was recreated. The provider
+corrects a setting that differs from these files, except on the issuer, which it only observes.
+It never creates or archives any of them: a new object would have another ID, and the model
+proxy would lose its access. CI refuses a resource that may be created or deleted.
 
 What is not declared here stays outside Git on purpose:
 

@@ -63,6 +63,16 @@ jobs:
             exit 1
           fi
 
+      # A missing list means every action, so it fails too.
+      - name: Check no resource may be created or deleted
+        run: |
+          set -euo pipefail
+          unsafe=$(yq e -N 'select(.apiVersion == "anthropic.m.crossplane.io/*") | select(([.spec.managementPolicies[]?] | length) == 0 or ([.spec.managementPolicies[]? | select(. != "Observe" and . != "Update" and . != "LateInitialize")] | length) > 0) | [.kind, .metadata.name] | join("/")' "$RUNNER_TEMP/manifests.yaml")
+          if [ -n "$unsafe" ]; then
+            printf '::error::These resources must use only Observe, Update and LateInitialize: %s\n' "$unsafe"
+            exit 1
+          fi
+
       - name: Check the validation catches seeded defects
         run: bash scripts/test-validate-crossplane-schemas.sh "$RUNNER_TEMP/crossplane" "$RUNNER_TEMP/manifests.yaml"
         shell: bash

@@ -4,8 +4,9 @@
 #
 # Adopted by name: the provider takes over the live workspace named
 # kagent-agentic-engineer and keeps its ID on the cluster, never in Git.
-# Until the provider's view of every object is checked against this file, it
-# only observes (managementPolicies): it changes and deletes nothing.
+# The provider corrects a setting that differs from this file, but never creates
+# or archives a workspace (managementPolicies): a new one would have another ID,
+# and the model proxy would lose its access.
 apiVersion: anthropic.m.crossplane.io/v1alpha1
 kind: Workspace
 metadata:
@@ -13,9 +14,17 @@ metadata:
 spec:
   managementPolicies:
     - Observe
+    - Update
     - LateInitialize
   providerConfigRef:
     kind: ClusterProviderConfig
     name: anthropic
   forProvider:
     name: kagent-agentic-engineer
+    displayColor: "#1BAF7A"
+    dataResidency:
+      # Fixed when the workspace was created.
+      workspaceGeo: us
+      allowedInferenceGeos:
+        - unrestricted
+      defaultInferenceGeo: global
