@@ -17,15 +17,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-    env:
-      # The CLI is downloaded from Crossplane's release host and checked against this
-      # digest before it runs. The image supplies Crossplane's built-in schemas; keep it
-      # at the version the Platform runs (its crossplane HelmRelease). The provider
-      # version is not pinned here: the validator reads it from the Platform's Provider
-      # manifest.
-      CROSSPLANE_CLI_VERSION: v2.5.0
-      CROSSPLANE_CLI_SHA256: 065dd6b40c9ea5fc71e49900d5c924cc0bec7f58375922ddbde6b402f292347e
-      CROSSPLANE_IMAGE: xpkg.crossplane.io/crossplane/crossplane:v2.4.3
     steps:
       - name: 🔒 Harden runner
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
@@ -35,21 +26,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install the Crossplane CLI
-        run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/crossplane" \
-            "https://cli.crossplane.io/stable/${CROSSPLANE_CLI_VERSION}/bin/linux_amd64/crossplane"
-          echo "${CROSSPLANE_CLI_SHA256}  $RUNNER_TEMP/crossplane" | sha256sum --check --strict
-          chmod +x "$RUNNER_TEMP/crossplane"
-          "$RUNNER_TEMP/crossplane" version --client
-        shell: bash
       - name: Build manifests
         # kubectl, with its built-in kustomize, is preinstalled on the runner.
         run: kubectl kustomize deploy > "$RUNNER_TEMP/manifests.yaml"
         shell: bash
       - name: Validate manifests against the provider the Platform runs
-        run: bash scripts/validate-crossplane-schemas.sh "$RUNNER_TEMP/crossplane" "$RUNNER_TEMP/manifests.yaml"
-        shell: bash
+        uses: devantler-tech/.github/actions/validate-crossplane-manifests@48aa13607b8e543312569ddace43968cf0dd2715 # v26.24.0
+        with:
+          manifests: ${{ runner.temp }}/manifests.yaml
+          schemas: https://raw.githubusercontent.com/devantler-tech/platform/main/k8s/bases/infrastructure/crossplane/provider-anthropic.yaml
+          # Keep this at the version the Platform runs (its crossplane HelmRelease).
+          crossplane-image: xpkg.crossplane.io/crossplane/crossplane:v2.4.3
       # The provider's own org:admin sign-in rule trusts the platform-prod issuer,
       # and Anthropic lets only the Console change an issuer such a rule uses. So
       # the provider may only observe a federation issuer: an unset policy list
@@ -72,10 +59,6 @@ jobs:
             printf '::error::These resources must use only Observe, Update and LateInitialize: %s\n' "$unsafe"
             exit 1
           fi
-
-      - name: Check the validation catches seeded defects
-        run: bash scripts/test-validate-crossplane-schemas.sh "$RUNNER_TEMP/crossplane" "$RUNNER_TEMP/manifests.yaml"
-        shell: bash
 
   # Shared MegaLinter checks for workflows, scripts, Dockerfiles, Markdown, YAML and
   # JSON. Go applications drop this job: the shared Go validator lints them.
