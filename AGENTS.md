@@ -22,8 +22,7 @@ Kustomize app (a platform **tenant**).
 ## Validation
 
 Mirror CI (`.github/workflows/ci.yaml`): `kubectl kustomize deploy/`, then
-`scripts/validate-crossplane-schemas.sh` and its self-test
-`scripts/test-validate-crossplane-schemas.sh`, which check every field against the provider
+the shared `validate-crossplane-manifests` action, which checks every field against the provider
 release the platform runs (see README.md for the local command).
 
 Keep CI's delivery-input gate: render `deploy/` before merge, and include every job in
