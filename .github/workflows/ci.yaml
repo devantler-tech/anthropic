@@ -20,13 +20,13 @@ jobs:
     steps:
       - &prepare-workspace
         name: 📥 Prepare read-only workspace
-        uses: devantler-tech/.github/actions/prepare-read-only-workspace@b9e8c0da7fe9b223b07fa1ec1a5d6263f5d9cc9e # v27.2.3
+        uses: devantler-tech/.github/actions/prepare-read-only-workspace@1ed74fe5548adef4e5885bea0a19fbac83d89453 # v28.0.4
       - name: Build manifests
         # kubectl, with its built-in kustomize, is preinstalled on the runner.
         run: kubectl kustomize deploy > "$RUNNER_TEMP/manifests.yaml"
         shell: bash
       - name: Validate manifests against the provider the Platform runs
-        uses: devantler-tech/.github/actions/validate-crossplane-manifests@b9e8c0da7fe9b223b07fa1ec1a5d6263f5d9cc9e # v27.2.3
+        uses: devantler-tech/.github/actions/validate-crossplane-manifests@1ed74fe5548adef4e5885bea0a19fbac83d89453 # v28.0.4
         with:
           manifests: ${{ runner.temp }}/manifests.yaml
           schemas: https://raw.githubusercontent.com/devantler-tech/platform/main/k8s/bases/infrastructure/crossplane/provider-anthropic.yaml
@@ -104,7 +104,7 @@ jobs:
       # Every result in `needs` is consumed, so a job listed there can never be left out.
       - name: 📊 Require all CI checks to pass
         id: ci-checks
-        uses: devantler-tech/.github/actions/aggregate-job-checks@b9e8c0da7fe9b223b07fa1ec1a5d6263f5d9cc9e # v27.2.3
+        uses: devantler-tech/.github/actions/aggregate-job-checks@1ed74fe5548adef4e5885bea0a19fbac83d89453 # v28.0.4
         with:
           check-workflow-startup: "true"
           job-results: ${{ join(needs.*.result, ' ') }}
