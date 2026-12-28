@@ -1,13 +1,14 @@
 name: "\U0001F504 Template Sync"
 on:
-  workflow_dispatch: {}
+  push:
+    branches: [kagent/template-sync-preview-proof-1290]
 permissions: {}
 jobs:
   template-sync:
     # Skipped in the template repo itself (it is the sync source); runs in every
     # application created from this template, where it opens a PR with template
     # changes. The template is matched by its repository ID, which survives renames.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/kagent/template-sync-preview-proof-1290'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/kagent/template-sync-preview-proof-1290'
     # The reusable workflow's job opens the sync PR, so the caller must grant it
     # write to contents + pull-requests. A reusable workflow cannot be granted
     # more than the caller, and the top-level `permissions: {}` grants none, so
